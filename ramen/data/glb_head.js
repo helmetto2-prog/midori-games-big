@@ -1,1 +1,0 @@
-self.GLB_INJ = {};
