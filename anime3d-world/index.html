@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>アニメ3Dワールド エディタ v43</title>
+<title>アニメ3Dワールド エディタ v44</title>
 <style>
   :root{
     --panel: rgba(255,255,255,.86);
@@ -93,6 +93,23 @@
   .hitem:hover{background:#e8effb;}
   .hitem.on{background:#dbe7ff;box-shadow:inset 0 0 0 1.5px var(--accent);}
   .hdel{opacity:.4;padding:0 4px;} .hdel:hover{opacity:1;color:#c0392b;}
+  /* v44: 小さい画面では板をたたみ、下のボタンで1枚ずつ開く */
+  #itaBar{display:none;}
+  @media (max-width:700px),(max-height:480px){
+    #palette,#settings,#help,#actions{display:none;}
+    #itaBar{display:flex;gap:6px;position:fixed;left:8px;right:8px;bottom:8px;z-index:42;}
+    #itaBar button{flex:1;min-height:42px;border:1px solid var(--panel-bd);border-radius:12px;background:rgba(255,255,255,.92);color:var(--ink);font-size:12px;font-weight:700;box-shadow:var(--shadow);cursor:pointer;}
+    #itaBar button.on{background:#dbe7ff;border-color:var(--accent);}
+    body[data-ita=palette] #palette,body[data-ita=settings] #settings,body[data-ita=help] #help{display:block;}
+    body[data-ita=actions] #actions{display:flex;}
+    #palette,#settings,#help,#actions{left:8px;right:8px;top:auto;bottom:58px;width:auto;max-width:none;max-height:min(52vh,calc(100vh - 70px));overflow-y:auto;z-index:41;}
+    #count{top:14px;right:14px;bottom:auto;}
+    #inspect{top:60px;right:8px;} #hier{top:60px;right:8px;max-height:40vh;}
+    #minimap-box{left:14px;top:60px;bottom:auto;transform:none;width:96px;height:96px;}
+    body[data-walk="1"] #title,body[data-walk="1"] #count{display:none;}
+    body[data-walk="1"] #minimap-box{left:8px;top:auto;bottom:60px;}
+  }
+  @media (max-height:480px) and (min-width:480px){ #count{right:150px;} }
 </style>
 <script type="importmap">
 {
@@ -106,7 +123,7 @@
 <body>
 <div id="app"></div>
 
-<div id="title" class="panel">🌸 アニメ3Dワールド <small>v42</small></div>
+<div id="title" class="panel">🌸 アニメ3Dワールド <small>v44</small></div>
 
 <div id="palette" class="panel">
   <h4>パレット（配置するもの）</h4>
@@ -221,6 +238,7 @@
   <b>📖ずかん</b>（画面右の📖ボタン／<b>Bキー</b>）…出会ったいきもの・ふしぎを記録。新発見ごとに💎+2！／ラウンドごとに<b>空もよう</b>（時間帯と天気）が変わる／<b>5・10ラウンド</b>めの夜は<b>👹ヌシおばけ</b>が出る（🌰5発か長押しこうげき5回でたおすと💎大ボーナス）<br>
   <details id="newsDD">
   <summary>📢 更新ニュース（タップでひらく・とじる）</summary>
+  <b>v44</b>: 📱<b>スマホで世界がひろく見える</b>ようになったよ！小さい画面では4枚の板をたたんで、下の「部品・設定・操作・説明」ボタンでひらく／お散歩モードのふだの重なりも少なくしたよ<br>
   <b>v43</b>: 🌳<b>木がぜんぶ本物の水彩画になった</b>よ！植物図鑑の絵（ケヤキ・クスノキ・イロハモミジ・ヤマボウシ・サクラ）を3枚板に貼って、どこから見てもふんわり立体に見える／🌲とんがりの木は<b>アカマツ</b>に衣がえ／夜はちゃんと暗くなるよ<br>
   <b>v42</b>: 🛠 v41で予告した3つのしくみを<b>ちゃんと実装</b>したよ（v41は未実装の関数を呼んでいて画面が出なかった…ごめんね）／📖<b>いきものずかん</b>24種（<b>Bキー</b>／📖ボタン・新発見で💎+2・全部で💎+30）／🌤<b>ラウンドごとに空もようが変わる</b>（ひるさがり→ゆうやけ→ほしぞら→あめ→きりの夜→ゆき…）／👹<b>ヌシおばけ</b>が5ラウンドごとの夜に登場（体力5・🌰5発か長押しこうげき5回でたおすと💎大ボーナス）<br>
   <b>v41</b>: 📖<b>いきものずかん</b>ができた（<b>Bキー</b>／📖ボタン・24種・新発見で💎+2・記録はのこる）／🌤ラウンドごとに<b>空もようが変わる</b>（ひるさがり→ゆうやけ→ほしぞら→あめ→きりの夜→ゆき…）／👹<b>ヌシおばけ</b>が5ラウンドごとの夜に登場（体力5・🌰5発かこうげき5回でたおすと💎大ボーナス）<br>
@@ -271,6 +289,19 @@
 <div id="count" class="panel">オブジェクト: <b id="num">0</b></div>
 <div id="minimap-box"></div>
 <div id="toast"></div>
+<div id="itaBar"><button data-ita="palette">🧱 部品</button><button data-ita="settings">⚙ 設定</button><button data-ita="actions">📋 操作</button><button data-ita="help">❓ 説明</button></div>
+<script>
+// v44: 下のボタンで板を1枚だけ開く。同じボタンか、部品を選ぶと閉じる
+(function(){
+  var b=document.body, bs=[].slice.call(document.querySelectorAll('#itaBar button'));
+  function ita(k){ if(b.dataset.ita===k) k=''; b.dataset.ita=k; bs.forEach(function(x){ x.classList.toggle('on', x.dataset.ita===k); }); }
+  b.dataset.ita='';
+  var w=document.getElementById('walkMode'), wk=function(){ b.dataset.walk=/ON/.test(w.textContent)?'1':'0'; };   // お散歩中は題名と数の札をしまう
+  new MutationObserver(wk).observe(w,{childList:true,characterData:true,subtree:true}); wk();
+  bs.forEach(function(x){ x.addEventListener('click', function(){ ita(x.dataset.ita); }); });
+  document.querySelectorAll('#palette .brush').forEach(function(x){ x.addEventListener('click', function(){ if(b.dataset.ita==='palette') ita('palette'); }); });
+})();
+</script>
 
 <script>
 // 画面上にエラーを可視化（描画が出ないときの原因特定用）
